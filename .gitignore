@@ -75,3 +75,5 @@ scripts/edirect/llm/acroform-scan.json
 # from, and their extracted text. Re-fetch with the source's download.mjs.
 scripts/sources/*/downloads/
 scripts/sources/*/text/
+.vercel
+.env*
