@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useParams, useSearchParams, Link } from 'react-router-dom'
 import { useForm, type Resolver } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ChevronRight, Code2, Download, Loader2, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
+import { ArrowLeftRight, ChevronRight, Code2, Download, Loader2, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { fetchTemplate } from '@/lib/firestore'
 import { fetchPdfFromDrive } from '@/lib/drive'
 import { fillAndDownload, fillPdf, triggerPdfDownload } from '@/lib/pdf-fill'
@@ -384,6 +384,13 @@ export default function FillPage() {
             {template.category}
           </span>
         )}
+        <Link
+          to={`/fill/${template.id}/sdk${searchParams.toString() ? `?${searchParams}` : ''}`}
+          className="ml-auto inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs rounded-md border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+        >
+          <ArrowLeftRight className="w-3.5 h-3.5" aria-hidden="true" />
+          Editor PDF SDK (beta)
+        </Link>
       </div>
 
       {/* Shown before the form, not after: the user is about to spend minutes
