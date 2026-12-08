@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import { useParams, useSearchParams, Link } from 'react-router-dom'
+import { useParams, useSearchParams, useNavigate, Link } from 'react-router-dom'
 import { useForm, type Resolver } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ChevronRight, Code2, Download, Loader2, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
+import { ArrowLeftRight, ChevronRight, Code2, Download, Loader2, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { fetchTemplate } from '@/lib/firestore'
 import { fetchPdfFromDrive } from '@/lib/drive'
 import { fillAndDownload, fillPdf, triggerPdfDownload } from '@/lib/pdf-fill'
@@ -14,6 +14,7 @@ import { useSessionStore } from '@/stores/sessionStore'
 import PdfPreview, { type PdfPageInfo } from '@/components/PdfPreview'
 import SignatureOverlay from '@/components/SignatureOverlay'
 import { harvestWidgetRects, type WidgetRect } from '@/lib/pdf-widget-rects'
+import { scrollPreviewToField } from '@/lib/scroll-to-widget'
 import FormField from '@/components/FormField'
 import VoteWidget from '@/components/VoteWidget'
 import AccuracyBadge from '@/components/AccuracyBadge'
@@ -22,6 +23,7 @@ import type { Template, FormValues } from '@/types/template'
 export default function FillPage() {
   const { id } = useParams<{ id: string }>()
   const [searchParams] = useSearchParams()
+  const navigate = useNavigate()
   const [template, setTemplate] = useState<Template | null>(null)
   const [pdfBytes, setPdfBytes] = useState<ArrayBuffer | null>(null)
   const [notFound, setNotFound] = useState(false)
@@ -384,6 +386,19 @@ export default function FillPage() {
             {template.category}
           </span>
         )}
+        {/* A button, not a link: the experimental editor's license covers a
+            limited number of documents a month, and every visit opens one.
+            Crawlers follow hrefs on every form page, so there is no href to
+            follow (robots.txt also disallows /fill/*\/sdk). */}
+        <button
+          type="button"
+          onClick={() => navigate(`/fill/${template.id}/sdk${searchParams.toString() ? `?${searchParams}` : ''}`)}
+          title="Editor PDF experimental, cu un număr limitat de deschideri pe lună"
+          className="ml-auto inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs rounded-md border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+        >
+          <ArrowLeftRight className="w-3.5 h-3.5" aria-hidden="true" />
+          Editor PDF experimental
+        </button>
       </div>
 
       {/* Shown before the form, not after: the user is about to spend minutes
@@ -393,7 +408,24 @@ export default function FillPage() {
 
       <div className={pdfOnly ? '' : 'lg:grid lg:grid-cols-[minmax(360px,520px)_minmax(0,1fr)] lg:gap-8 lg:items-start'}>
         <div className={pdfOnly ? 'lg:hidden' : ''}>
-          <form onSubmit={handleSubmit(onSubmit)} noValidate>
+          <form
+            onSubmit={handleSubmit(onSubmit)}
+            noValidate
+            // Bring the focused field's widget into view in the preview, so
+            // the value shows while typing even when it is on another page.
+            // React's onFocus bubbles, so one handler covers every field; the
+            // input's name is the PDF field name (react-hook-form register).
+            onFocus={(e) => {
+              const target = e.target as EventTarget
+              if (
+                target instanceof HTMLInputElement ||
+                target instanceof HTMLTextAreaElement ||
+                target instanceof HTMLSelectElement
+              ) {
+                if (target.name) scrollPreviewToField(pdfPages, widgetRects, target.name)
+              }
+            }}
+          >
             {Object.entries(groups).map(([groupName, fields]) => (
               <section key={groupName} className="mb-6">
                 {Object.keys(groups).length > 1 && (

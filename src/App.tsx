@@ -9,6 +9,7 @@ import Logo from '@/components/Logo'
 
 const HomePage = lazy(() => import('@/pages/HomePage'))
 const FillPage = lazy(() => import('@/pages/FillPage'))
+const SdkFillPage = lazy(() => import('@/pages/SdkFillPage'))
 const AdminLoginPage = lazy(() => import('@/pages/AdminLoginPage'))
 const AdminPage = lazy(() => import('@/pages/AdminPage'))
 const RequireAdmin = lazy(() => import('@/components/RequireAdmin'))
@@ -161,6 +162,7 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <HomePage /> },
       { path: 'fill/:id', element: <FillPage /> },
+      { path: 'fill/:id/sdk', element: <SdkFillPage /> },
       { path: 'confidentialitate', element: <PrivacyPage /> },
       { path: 'proceduri', element: <ProceduresIndexPage /> },
       { path: 'procedura/:id', element: <ProcedureDetailPage /> },
