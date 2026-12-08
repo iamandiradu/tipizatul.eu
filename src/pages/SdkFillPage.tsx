@@ -13,7 +13,7 @@ import { useSessionStore } from '@/stores/sessionStore'
 import FormField from '@/components/FormField'
 import AccuracyBadge from '@/components/AccuracyBadge'
 import IsolatedRoot from '@/components/pdf-sdk/IsolatedRoot'
-import SdkWorkspace, { type SdkSaver } from '@/components/pdf-sdk/SdkWorkspace'
+import SdkWorkspace, { type FocusedField, type SdkSaver } from '@/components/pdf-sdk/SdkWorkspace'
 import type { Template, FormValues } from '@/types/template'
 
 const LICENSE_KEY = (import.meta.env.VITE_PDFSDK_LICENSE_KEY as string | undefined)?.trim() ?? ''
@@ -35,6 +35,7 @@ export default function SdkFillPage() {
   const [downloadingOriginal, setDownloadingOriginal] = useState(false)
   const [pdfOnly, setPdfOnly] = useState(false)
   const [sdkReady, setSdkReady] = useState(false)
+  const [focusedField, setFocusedField] = useState<FocusedField | null>(null)
   const saverRef = useRef<SdkSaver | null>(null)
 
   const { formDraft, setFormDraft } = useSessionStore()
@@ -233,7 +234,20 @@ export default function SdkFillPage() {
 
       <div className={pdfOnly ? '' : 'lg:grid lg:grid-cols-[minmax(360px,520px)_minmax(0,1fr)] lg:gap-8 lg:items-start'}>
         <div className={pdfOnly ? 'lg:hidden' : ''}>
-          <form onSubmit={handleSubmit(onSubmit)} noValidate>
+          <form
+            onSubmit={handleSubmit(onSubmit)}
+            noValidate
+            // React's onFocus bubbles, so one handler covers every field. The
+            // input's name is the PDF field name (react-hook-form register).
+            onFocus={(e) => {
+              const target = e.target as EventTarget
+              const name =
+                target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement
+                  ? target.name
+                  : ''
+              if (name) setFocusedField((prev) => ({ name, seq: (prev?.seq ?? 0) + 1 }))
+            }}
+          >
             {Object.entries(groups).map(([groupName, fields]) => (
               <section key={groupName} className="mb-6">
                 {Object.keys(groups).length > 1 && (
@@ -306,6 +320,7 @@ export default function SdkFillPage() {
                 values={values}
                 onFieldChange={onFieldChange}
                 registerSaver={registerSaver}
+                focusedField={focusedField}
               />
             </IsolatedRoot>
           ) : (

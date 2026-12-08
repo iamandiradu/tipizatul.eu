@@ -12,6 +12,7 @@ import {
   useInteractionTool,
   useLoadPdf,
   usePages,
+  useScrollToBlock,
   useScrollToPage,
   useSetInteractionMode,
   useStampAnnotationCreate,
@@ -55,6 +56,15 @@ export interface SdkWorkspaceProps {
   // Hands the page a function that returns the edited PDF bytes, so the
   // form's download button (outside this React root) can save through the SDK.
   registerSaver: (saver: SdkSaver | null) => void
+  // The form field the user last focused. `seq` changes on every focus, so
+  // focusing the same field again scrolls back to it after the user scrolled
+  // away.
+  focusedField?: FocusedField | null
+}
+
+export interface FocusedField {
+  name: string
+  seq: number
 }
 
 const SDK_THEME = { viewportPadding: 16 }
@@ -125,6 +135,7 @@ function ReadyWorkspace(props: SdkWorkspaceProps) {
       </div>
       <FieldSync {...props} />
       <SignatureSync {...props} />
+      <FollowFocusedField focusedField={props.focusedField} />
     </div>
   )
 }
@@ -352,6 +363,32 @@ function WidgetWatcher({ widget, onChange }: { widget: FillableWidget; onChange:
     onChangeRef.current(widget, value)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value])
+  return null
+}
+
+// --- Follow the focused form field ----------------------------------------
+
+// When the user focuses a field in the side form, scroll the PDF to that
+// field's widget, so its value is visible while they type, even when it sits
+// on another page. 'nearest' leaves the view alone if the widget is already
+// on screen.
+function FollowFocusedField({ focusedField }: { focusedField?: FocusedField | null }) {
+  const { widgets } = useWidgets()
+  const scrollToBlock = useScrollToBlock()
+  const widgetsRef = useRef(widgets)
+  widgetsRef.current = widgets
+
+  useEffect(() => {
+    if (!focusedField) return
+    const widget = widgetsRef.current.find((w) => w.fieldName === focusedField.name)
+    if (!widget) return
+    try {
+      scrollToBlock(widget.id, { behavior: 'smooth', vertical: 'nearest', horizontal: 'nearest' })
+    } catch (err) {
+      console.warn('[sdk focus] cannot scroll to', focusedField.name, err)
+    }
+  }, [focusedField, scrollToBlock])
+
   return null
 }
 
