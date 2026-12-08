@@ -22,7 +22,8 @@ const LICENSE_KEY = (import.meta.env.VITE_PDFSDK_LICENSE_KEY as string | undefin
 // PDFSDK.net editor (@sdk-pdf/react) instead of the pdf.js preview. Values
 // sync both ways between the side form and the PDF widgets, and the download
 // is saved by the SDK. The classic page stays the default; this one is
-// reached from its "Editor PDF SDK" button.
+// reached from its "Editor PDF experimental" button. Its license covers a
+// limited number of documents a month, so it is never the default.
 export default function SdkFillPage() {
   const { id } = useParams<{ id: string }>()
   const [searchParams] = useSearchParams()
@@ -219,7 +220,7 @@ export default function SdkFillPage() {
       <div className="flex items-center flex-wrap gap-2 mb-3">
         <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-100">{template.name}</h1>
         <span className="text-xs bg-violet-100 dark:bg-violet-950/50 text-violet-700 dark:text-violet-300 px-2 py-0.5 rounded-full">
-          Editor PDF SDK · beta
+          Editor PDF experimental
         </span>
         <Link
           to={`/fill/${template.id}${searchParams.toString() ? `?${searchParams}` : ''}`}
@@ -229,6 +230,11 @@ export default function SdkFillPage() {
           Vizualizator clasic
         </Link>
       </div>
+
+      <p className="mb-3 text-xs text-gray-500 dark:text-gray-400">
+        Editor experimental, disponibil pentru un număr limitat de deschideri pe lună. Vizualizatorul clasic rămâne
+        varianta principală.
+      </p>
 
       <AccuracyBadge template={template} variant="full" className="mb-6" />
 

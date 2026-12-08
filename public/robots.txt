@@ -2,6 +2,9 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /admin/login
+# Experimental PDF editor: its license covers a limited number of documents
+# a month, and each visit opens one. The classic /fill/:id page stays indexed.
+Disallow: /fill/*/sdk
 
 User-agent: facebookexternalhit
 Allow: /

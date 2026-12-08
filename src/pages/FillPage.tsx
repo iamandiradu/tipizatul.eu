@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useParams, useSearchParams, Link } from 'react-router-dom'
+import { useParams, useSearchParams, useNavigate, Link } from 'react-router-dom'
 import { useForm, type Resolver } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ArrowLeftRight, ChevronRight, Code2, Download, Loader2, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
@@ -23,6 +23,7 @@ import type { Template, FormValues } from '@/types/template'
 export default function FillPage() {
   const { id } = useParams<{ id: string }>()
   const [searchParams] = useSearchParams()
+  const navigate = useNavigate()
   const [template, setTemplate] = useState<Template | null>(null)
   const [pdfBytes, setPdfBytes] = useState<ArrayBuffer | null>(null)
   const [notFound, setNotFound] = useState(false)
@@ -385,13 +386,19 @@ export default function FillPage() {
             {template.category}
           </span>
         )}
-        <Link
-          to={`/fill/${template.id}/sdk${searchParams.toString() ? `?${searchParams}` : ''}`}
+        {/* A button, not a link: the experimental editor's license covers a
+            limited number of documents a month, and every visit opens one.
+            Crawlers follow hrefs on every form page, so there is no href to
+            follow (robots.txt also disallows /fill/*\/sdk). */}
+        <button
+          type="button"
+          onClick={() => navigate(`/fill/${template.id}/sdk${searchParams.toString() ? `?${searchParams}` : ''}`)}
+          title="Editor PDF experimental, cu un număr limitat de deschideri pe lună"
           className="ml-auto inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs rounded-md border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
         >
           <ArrowLeftRight className="w-3.5 h-3.5" aria-hidden="true" />
-          Editor PDF SDK (beta)
-        </Link>
+          Editor PDF experimental
+        </button>
       </div>
 
       {/* Shown before the form, not after: the user is about to spend minutes
