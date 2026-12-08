@@ -14,6 +14,7 @@ import { useSessionStore } from '@/stores/sessionStore'
 import PdfPreview, { type PdfPageInfo } from '@/components/PdfPreview'
 import SignatureOverlay from '@/components/SignatureOverlay'
 import { harvestWidgetRects, type WidgetRect } from '@/lib/pdf-widget-rects'
+import { scrollPreviewToField } from '@/lib/scroll-to-widget'
 import FormField from '@/components/FormField'
 import VoteWidget from '@/components/VoteWidget'
 import AccuracyBadge from '@/components/AccuracyBadge'
@@ -400,7 +401,24 @@ export default function FillPage() {
 
       <div className={pdfOnly ? '' : 'lg:grid lg:grid-cols-[minmax(360px,520px)_minmax(0,1fr)] lg:gap-8 lg:items-start'}>
         <div className={pdfOnly ? 'lg:hidden' : ''}>
-          <form onSubmit={handleSubmit(onSubmit)} noValidate>
+          <form
+            onSubmit={handleSubmit(onSubmit)}
+            noValidate
+            // Bring the focused field's widget into view in the preview, so
+            // the value shows while typing even when it is on another page.
+            // React's onFocus bubbles, so one handler covers every field; the
+            // input's name is the PDF field name (react-hook-form register).
+            onFocus={(e) => {
+              const target = e.target as EventTarget
+              if (
+                target instanceof HTMLInputElement ||
+                target instanceof HTMLTextAreaElement ||
+                target instanceof HTMLSelectElement
+              ) {
+                if (target.name) scrollPreviewToField(pdfPages, widgetRects, target.name)
+              }
+            }}
+          >
             {Object.entries(groups).map(([groupName, fields]) => (
               <section key={groupName} className="mb-6">
                 {Object.keys(groups).length > 1 && (
